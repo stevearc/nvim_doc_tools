@@ -167,3 +167,16 @@ def test_parse_class() -> None:
     assert obj.fields == [
         parser.LuaField(name="fld_simple", type="string"),
     ]
+
+
+def test_parse_alias() -> None:
+    from ..parser import AliasValue, LuaAlias
+
+    expected = LuaAlias(
+        "my.Alias", [AliasValue('"foo"', "description"), AliasValue('"bar"')]
+    )
+    for foo, bar in [("'\"foo\"'", "'\"bar\"'"), ('"foo"', '"bar"')]:
+        alias = LuaAlias.parse_lines(
+            ["---@alias my.Alias\n", f"---| {foo} # description\n", f"---| {bar}\n"]
+        )
+        assert alias == expected

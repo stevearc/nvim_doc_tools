@@ -119,7 +119,8 @@ class LuaClass:
         return params
 
 
-ALIAS_VAL_RE = re.compile(r"^\| '([^']+)'(?: # (.+))?$")
+# Matches both the '"value"' and "value" forms
+ALIAS_VAL_RE = re.compile(r"""^\| (?:'([^']+)'|("[^"]+"))(?: # (.+))?$""")
 
 
 @dataclass
@@ -137,7 +138,9 @@ class LuaAlias:
             match = ALIAS_VAL_RE.match(line)
             if not match:
                 return None
-            values.append(AliasValue(match.group(1), match.group(2) or ""))
+            values.append(
+                AliasValue(match.group(1) or match.group(2), match.group(3) or "")
+            )
 
         if not values:
             return None
